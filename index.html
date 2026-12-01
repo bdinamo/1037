@@ -165,6 +165,15 @@ td .rojo{color:var(--danger);font-weight:500}
 .pantalla .caja{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;max-width:460px;width:100%}
 .pantalla .caja h1{margin-bottom:8px}
 .pantalla .caja p{color:var(--ink-2);margin-bottom:16px}
+.modal-fondo{position:fixed;inset:0;z-index:35;background:rgba(10,20,30,.45);display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;max-width:480px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal h2{margin-bottom:8px}
+.modal p{color:var(--ink-2);white-space:pre-line}
+.modal .acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.glosario dl{margin:0}
+.glosario dt{font-weight:600;margin-top:12px}
+.glosario dd{margin:2px 0 0;color:var(--ink-2)}
+.glosario h3{margin:18px 0 4px;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;align-items:center}
 #toast div{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--radius);max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #toast div.error{background:var(--danger);color:#fff}
@@ -203,18 +212,23 @@ const CONFIG = {
 const DEMO = !CONFIG.clientId;
 
 /* Semilla: catálogos por defecto y casos ficticios para el modo demostración */
-const SEED = {"cols":{"TablaCasos":["ID","Numero","Anio","Sector","Estado","FechaDeteccion","EnsayoProceso","Equipo","Clasificacion","TipoDesvio","Criticidad","Responsable","FechaObjetivo","FechaCierre","CreadoPor","CreadoEl","ModificadoPor","ModificadoEl","Version","DatosJSON"],"TablaLog":["Fecha","Usuario","CasoID","Numero","Accion","Detalle"],"TablaUsuarios":["Email","Nombre","Rol","Sector","Activo"],"TablaPermisos":["Rol","Accion","Alcance"],"TablaEstados":["Estado","Orden","EtapasEditables","ACargoDe","EsInicial","EsFinal","Color"],"TablaTransiciones":["Accion","Etiqueta","Desde","Hacia","Confirmacion"],"TablaEtapas":["Etapa","Titulo","QuienCompleta","Orden"],"TablaCampos":["Clave","Etiqueta","Etapa","Tipo","Lista","ObligatorioPara","Default","Orden","Ayuda","Activo"],"TablaReglas":["Accion","Campo","Condicion","Mensaje"],"TablaListas":["Lista","Valor","Sector","Orden","Activo"],"TablaConfiguracion":["Clave","Valor","Descripcion"]},"estados":[{"Estado":"Pendiente de evaluación","Orden":1,"EtapasEditables":"alta,evaluacion","ACargoDe":"Jefe / Coordinador del sector","EsInicial":"Sí","EsFinal":"No","Color":"#B7791F"},{"Estado":"En tratamiento","Orden":2,"EtapasEditables":"evaluacion,cierre","ACargoDe":"Jefe / Coordinador y SGI","EsInicial":"No","EsFinal":"No","Color":"#2B6CB0"},{"Estado":"Cerrado","Orden":3,"EtapasEditables":"","ACargoDe":"—","EsInicial":"No","EsFinal":"Sí","Color":"#4A7A5C"}],"transiciones":[{"Accion":"evaluar","Etiqueta":"Pasar a tratamiento","Desde":"Pendiente de evaluación","Hacia":"En tratamiento","Confirmacion":"¿Confirmás la evaluación y pasás el caso a tratamiento?"},{"Accion":"cerrar","Etiqueta":"Cerrar caso","Desde":"En tratamiento","Hacia":"Cerrado","Confirmacion":"SGI verificó el tratamiento y la evidencia. ¿Cerrás el caso?"},{"Accion":"reabrir","Etiqueta":"Reabrir","Desde":"Cerrado","Hacia":"En tratamiento","Confirmacion":"¿Reabrís el caso? Queda registrado en el historial."}],"etapas":[{"Etapa":"alta","Titulo":"Alta del sector","QuienCompleta":"Analista del sector","Orden":1},{"Etapa":"evaluacion","Titulo":"Evaluación de impacto y seguimiento","QuienCompleta":"Jefe / Coordinador","Orden":2},{"Etapa":"cierre","Titulo":"Tratamiento y cierre","QuienCompleta":"SGI","Orden":3}],"campos":[{"Clave":"Sector","Etiqueta":"Sector","Etapa":"alta","Tipo":"lista","Lista":"Sector","ObligatorioPara":"crear","Default":"sectorUsuario","Orden":1,"Ayuda":"","Activo":"Sí"},{"Clave":"FechaDeteccion","Etiqueta":"Fecha de detección","Etapa":"alta","Tipo":"fecha","Lista":"","ObligatorioPara":"crear","Default":"hoy","Orden":2,"Ayuda":"No puede ser futura.","Activo":"Sí"},{"Clave":"EnsayoProceso","Etiqueta":"Ensayo o proceso afectado","Etapa":"alta","Tipo":"lista","Lista":"EnsayoProceso","ObligatorioPara":"crear","Default":"","Orden":3,"Ayuda":"","Activo":"Sí"},{"Clave":"Equipo","Etiqueta":"Equipo asociado","Etapa":"alta","Tipo":"lista","Lista":"Equipo","ObligatorioPara":"","Default":"","Orden":4,"Ayuda":"","Activo":"Sí"},{"Clave":"Matriz","Etiqueta":"Matriz","Etapa":"alta","Tipo":"lista","Lista":"Matriz","ObligatorioPara":"","Default":"","Orden":5,"Ayuda":"","Activo":"Sí"},{"Clave":"DetectadoPor","Etiqueta":"Detectado por","Etapa":"alta","Tipo":"texto","Lista":"","ObligatorioPara":"crear","Default":"usuario","Orden":6,"Ayuda":"","Activo":"Sí"},{"Clave":"QuePaso","Etiqueta":"Qué pasó","Etapa":"alta","Tipo":"textolargo","Lista":"","ObligatorioPara":"crear","Default":"","Orden":7,"Ayuda":"","Activo":"Sí"},{"Clave":"Interrumpido","Etiqueta":"¿Se interrumpió el trabajo?","Etapa":"alta","Tipo":"lista","Lista":"SiNoNA","ObligatorioPara":"crear","Default":"","Orden":8,"Ayuda":"","Activo":"Sí"},{"Clave":"AccionInmediata","Etiqueta":"Acción inmediata","Etapa":"alta","Tipo":"textolargo","Lista":"","ObligatorioPara":"crear","Default":"","Orden":9,"Ayuda":"","Activo":"Sí"},{"Clave":"Solicitud","Etiqueta":"Solicitud asociada","Etapa":"alta","Tipo":"texto","Lista":"","ObligatorioPara":"","Default":"","Orden":10,"Ayuda":"","Activo":"Sí"},{"Clave":"Clasificacion","Etiqueta":"Clasificación","Etapa":"evaluacion","Tipo":"lista","Lista":"Clasificacion","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":1,"Ayuda":"","Activo":"Sí"},{"Clave":"TipoDesvio","Etiqueta":"Tipo de desvío","Etapa":"evaluacion","Tipo":"lista","Lista":"TipoDesvio","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":2,"Ayuda":"","Activo":"Sí"},{"Clave":"ComprometeValidez","Etiqueta":"¿Compromete la validez de resultados?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":3,"Ayuda":"","Activo":"Sí"},{"Clave":"RepetirEnsayo","Etiqueta":"¿Repetir el ensayo?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":4,"Ayuda":"","Activo":"Sí"},{"Clave":"RetenerInformes","Etiqueta":"¿Retener o modificar informes?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":5,"Ayuda":"","Activo":"Sí"},{"Clave":"NotificarCliente","Etiqueta":"¿Notificar al cliente?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":6,"Ayuda":"","Activo":"Sí"},{"Clave":"Aceptabilidad","Etiqueta":"Decisión sobre aceptabilidad","Etapa":"evaluacion","Tipo":"lista","Lista":"Aceptabilidad","ObligatorioPara":"cerrar","Default":"","Orden":7,"Ayuda":"","Activo":"Sí"},{"Clave":"Criticidad","Etiqueta":"Criticidad","Etapa":"evaluacion","Tipo":"lista","Lista":"Criticidad","ObligatorioPara":"cerrar","Default":"","Orden":8,"Ayuda":"","Activo":"Sí"},{"Clave":"RequiereCausa","Etiqueta":"¿Requiere análisis de causa?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":9,"Ayuda":"","Activo":"Sí"},{"Clave":"RequiereAC","Etiqueta":"¿Requiere Acción Correctiva?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":10,"Ayuda":"","Activo":"Sí"},{"Clave":"ImpactoDecision","Etiqueta":"Impacto y decisión (fundamento / alcance)","Etapa":"evaluacion","Tipo":"textolargo","Lista":"","ObligatorioPara":"cerrar","Default":"","Orden":11,"Ayuda":"Alcance sobre muestras, ensayos e informes. Registrar la concesión o disposición SNC si aplica.","Activo":"Sí"},{"Clave":"Responsable","Etiqueta":"Responsable del tratamiento","Etapa":"evaluacion","Tipo":"usuario","Lista":"","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":12,"Ayuda":"","Activo":"Sí"},{"Clave":"FechaObjetivo","Etiqueta":"Fecha objetivo de cierre","Etapa":"evaluacion","Tipo":"fecha","Lista":"","ObligatorioPara":"evaluar","Default":"","Orden":13,"Ayuda":"","Activo":"Sí"},{"Clave":"InicioInterrupcion","Etiqueta":"Inicio de interrupción","Etapa":"evaluacion","Tipo":"fechahora","Lista":"","ObligatorioPara":"","Default":"","Orden":14,"Ayuda":"","Activo":"Sí"},{"Clave":"Reanudacion","Etiqueta":"Fecha de reanudación de trabajo","Etapa":"evaluacion","Tipo":"fechahora","Lista":"","ObligatorioPara":"","Default":"","Orden":15,"Ayuda":"","Activo":"Sí"},{"Clave":"AutorizaReanudacion","Etiqueta":"Autoriza la reanudación","Etapa":"evaluacion","Tipo":"usuario","Lista":"","ObligatorioPara":"","Default":"","Orden":16,"Ayuda":"","Activo":"Sí"},{"Clave":"HorasInterrupcion","Etiqueta":"Horas de interrupción","Etapa":"evaluacion","Tipo":"calculado","Lista":"","ObligatorioPara":"","Default":"horas(InicioInterrupcion,Reanudacion)","Orden":17,"Ayuda":"Se calcula con inicio y reanudación.","Activo":"Sí"},{"Clave":"AccionFinal","Etiqueta":"Acción final y evidencia de verificación","Etapa":"cierre","Tipo":"textolargo","Lista":"","ObligatorioPara":"cerrar","Default":"","Orden":1,"Ayuda":"","Activo":"Sí"},{"Clave":"FechaCierre","Etiqueta":"Fecha de cierre","Etapa":"cierre","Tipo":"fecha","Lista":"","ObligatorioPara":"cerrar","Default":"hoy@cerrar","Orden":2,"Ayuda":"Si queda vacía, se completa con la fecha del día al cerrar.","Activo":"Sí"},{"Clave":"CerradoPor","Etiqueta":"Cerrado por","Etapa":"cierre","Tipo":"auto","Lista":"","ObligatorioPara":"","Default":"usuario@cerrar","Orden":3,"Ayuda":"Se completa al cerrar con el usuario que cierra.","Activo":"Sí"},{"Clave":"RefNCAC","Etiqueta":"Referencia NC / AC","Etapa":"cierre","Tipo":"texto","Lista":"","ObligatorioPara":"","Default":"","Orden":4,"Ayuda":"Obligatoria si requiere Acción Correctiva.","Activo":"Sí"}],"reglas":[{"Accion":"cerrar","Campo":"RefNCAC","Condicion":"RequiereAC=Sí","Mensaje":"Completar la referencia NC / AC."},{"Accion":"cerrar","Campo":"InicioInterrupcion","Condicion":"Interrumpido=Sí;Clasificacion<>SNC;Aceptabilidad<>No aceptable","Mensaje":"Completar inicio, reanudación y quién la autoriza."},{"Accion":"cerrar","Campo":"Reanudacion","Condicion":"Interrumpido=Sí;Clasificacion<>SNC;Aceptabilidad<>No aceptable","Mensaje":"Completar inicio, reanudación y quién la autoriza."},{"Accion":"cerrar","Campo":"AutorizaReanudacion","Condicion":"Interrumpido=Sí;Clasificacion<>SNC;Aceptabilidad<>No aceptable","Mensaje":"Completar inicio, reanudación y quién la autoriza."}],"listas":[{"Lista":"SiNoNA","Valor":"Sí","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"SiNoNA","Valor":"No","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"SiNoNA","Valor":"No aplica","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"Sí","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"No","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"No aplica","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"Pendiente","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Clasificacion","Valor":"TNC","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Clasificacion","Valor":"SNC","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Clasificacion","Valor":"Ambos","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Equipo","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Transcripción de datos","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Control de calidad no conforme","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Recepción o conservación","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Procesamiento de muestras","Sector":"","Orden":5,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Método o procedimiento","Sector":"","Orden":6,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Reactivos o insumos","Sector":"","Orden":7,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Condiciones ambientales","Sector":"","Orden":8,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Informe o entrega","Sector":"","Orden":9,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Otro","Sector":"","Orden":10,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"Aceptable","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"Aceptable con condiciones","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"No aceptable","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"Pendiente","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"No aplica","Sector":"","Orden":5,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Baja","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Media","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Alta","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Crítica","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Pendiente","Sector":"","Orden":5,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Trigo","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Soja","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Maíz","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Aceite","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Sector","Valor":"Fisicoquímica","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Sector","Valor":"Microbiología","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Sector","Valor":"Recepción y SAC","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Emisión de informes","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Determinación de humedad","Sector":"Fisicoquímica","Orden":2,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Ensayo instrumental","Sector":"Fisicoquímica","Orden":3,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Preparación de muestras","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Recuento microbiano","Sector":"Microbiología","Orden":5,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Entrega de informes","Sector":"Recepción y SAC","Orden":6,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Recepción de muestras","Sector":"Recepción y SAC","Orden":7,"Activo":"Sí"},{"Lista":"Equipo","Valor":"LFT-DEMO-02","Sector":"Fisicoquímica","Orden":1,"Activo":"Sí"},{"Lista":"Equipo","Valor":"LFT-DEMO-05","Sector":"Fisicoquímica","Orden":2,"Activo":"Sí"},{"Lista":"Equipo","Valor":"LFT-DEMO-11","Sector":"Microbiología","Orden":3,"Activo":"Sí"}],"permisos":[{"Rol":"Analista","Accion":"ver","Alcance":"sector"},{"Rol":"Analista","Accion":"crear","Alcance":"sector"},{"Rol":"Analista","Accion":"editar:alta","Alcance":"sector"},{"Rol":"Analista","Accion":"exportar","Alcance":"sector"},{"Rol":"Jefe/Coordinador","Accion":"ver","Alcance":"sector"},{"Rol":"Jefe/Coordinador","Accion":"crear","Alcance":"sector"},{"Rol":"Jefe/Coordinador","Accion":"editar:alta","Alcance":"sector"},{"Rol":"Jefe/Coordinador","Accion":"editar:evaluacion","Alcance":"sector"},{"Rol":"Jefe/Coordinador","Accion":"transicion:evaluar","Alcance":"sector"},{"Rol":"Jefe/Coordinador","Accion":"exportar","Alcance":"sector"},{"Rol":"SGI","Accion":"ver","Alcance":"todos"},{"Rol":"SGI","Accion":"editar:cierre","Alcance":"todos"},{"Rol":"SGI","Accion":"transicion:cerrar","Alcance":"todos"},{"Rol":"SGI","Accion":"exportar","Alcance":"todos"},{"Rol":"Dirección","Accion":"ver","Alcance":"todos"},{"Rol":"Dirección","Accion":"exportar","Alcance":"todos"},{"Rol":"Administrador","Accion":"ver","Alcance":"todos"},{"Rol":"Administrador","Accion":"crear","Alcance":"todos"},{"Rol":"Administrador","Accion":"editar:alta","Alcance":"todos"},{"Rol":"Administrador","Accion":"editar:evaluacion","Alcance":"todos"},{"Rol":"Administrador","Accion":"editar:cierre","Alcance":"todos"},{"Rol":"Administrador","Accion":"transicion:evaluar","Alcance":"todos"},{"Rol":"Administrador","Accion":"transicion:cerrar","Alcance":"todos"},{"Rol":"Administrador","Accion":"transicion:reabrir","Alcance":"todos"},{"Rol":"Administrador","Accion":"exportar","Alcance":"todos"},{"Rol":"Administrador","Accion":"admin","Alcance":"todos"}],"config":[{"Clave":"NombreLaboratorio","Valor":"BCRlabs","Descripcion":"Se muestra en el encabezado y en el Excel exportado."},{"Clave":"CodigoFormulario","Valor":"LFORM.1037","Descripcion":"Código del formulario controlado."},{"Clave":"VersionFormulario","Valor":"1","Descripcion":"Versión del formulario controlado."},{"Clave":"TituloFormulario","Valor":"Trabajo no conforme: alta, evaluación de impacto y seguimiento","Descripcion":""},{"Clave":"PrefijoNumero","Valor":"TNC-","Descripcion":"El número queda PREFIJO + año de detección + guion + correlativo."},{"Clave":"DigitosNumero","Valor":"4","Descripcion":"Cantidad de dígitos del correlativo anual."},{"Clave":"ValoresIncompletos","Valor":"Pendiente","Descripcion":"Valores que cuentan como vacíos al validar un cambio de estado (separados por coma)."},{"Clave":"DiasAlertaVencimiento","Valor":"3","Descripcion":"Días antes de la fecha objetivo en que un caso aparece como 'por vencer'."},{"Clave":"ToleranciaReanudacionDias","Valor":"1","Descripcion":"Días después de la fecha de cierre en que todavía se acepta la reanudación."}],"usuarios_demo":[{"Email":"analista.fq@demo","Nombre":"Ana Analista (FQ)","Rol":"Analista","Sector":"Fisicoquímica","Activo":"Sí"},{"Email":"jefe.fq@demo","Nombre":"Julio Jefe (FQ)","Rol":"Jefe/Coordinador","Sector":"Fisicoquímica","Activo":"Sí"},{"Email":"analista.micro@demo","Nombre":"Marta Analista (Micro)","Rol":"Analista","Sector":"Microbiología","Activo":"Sí"},{"Email":"jefe.sac@demo","Nombre":"Sofía Coordinadora (SAC)","Rol":"Jefe/Coordinador","Sector":"Recepción y SAC","Activo":"Sí"},{"Email":"sgi@demo","Nombre":"Silvia SGI","Rol":"SGI","Sector":"","Activo":"Sí"},{"Email":"direccion@demo","Nombre":"Diego Dirección","Rol":"Dirección","Sector":"","Activo":"Sí"},{"Email":"admin@demo","Nombre":"Admin del sistema","Rol":"Administrador","Sector":"","Activo":"Sí"}],"casos_demo":[{"ID":"demo-1","Numero":"TNC-2026-0001","Anio":2026,"Estado":"Cerrado","CreadoPor":"Analista A","CreadoEl":"2026-11-04T09:00","ModificadoPor":"Analista A","ModificadoEl":"2026-11-04T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-04","EnsayoProceso":"Emisión de informes","DetectadoPor":"Analista A","QuePaso":"Error de transcripción detectado antes de emitir.","Interrumpido":"Sí","AccionInmediata":"Se retuvo el informe.","Solicitud":"DEMO-001","Clasificacion":"TNC","TipoDesvio":"Transcripción de datos","ComprometeValidez":"No","RepetirEnsayo":"No","RetenerInformes":"Sí","NotificarCliente":"No","Aceptabilidad":"Aceptable","Criticidad":"Baja","RequiereCausa":"No","RequiereAC":"No","ImpactoDecision":"Dato original correcto. Se verificaron todas las transcripciones de la solicitud.","Responsable":"Sofía Coordinadora (SAC)","FechaObjetivo":"2026-11-07","InicioInterrupcion":"2026-11-04T09:36","Reanudacion":"2026-11-04T12:00","AutorizaReanudacion":"Sofía Coordinadora (SAC)","AccionFinal":"Se corrigió y cotejó el informe con el registro original. Verificación documentada.","CerradoPor":"Silvia SGI","FechaCierre":"2026-11-06","Sector":"Recepción y SAC"}},{"ID":"demo-2","Numero":"TNC-2026-0002","Anio":2026,"Estado":"En tratamiento","CreadoPor":"Analista B","CreadoEl":"2026-11-05T09:00","ModificadoPor":"Analista B","ModificadoEl":"2026-11-05T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-05","EnsayoProceso":"Determinación de humedad","Equipo":"LFT-DEMO-02","Matriz":"Trigo","DetectadoPor":"Analista B","QuePaso":"Control de calidad fuera del criterio de aceptación.","Interrumpido":"Sí","AccionInmediata":"Se detuvo la secuencia y se retuvieron resultados.","Solicitud":"DEMO-002","Clasificacion":"TNC","TipoDesvio":"Control de calidad no conforme","ComprometeValidez":"Pendiente","RepetirEnsayo":"Pendiente","RetenerInformes":"Sí","NotificarCliente":"Pendiente","Aceptabilidad":"Pendiente","Criticidad":"Alta","RequiereCausa":"Sí","RequiereAC":"Pendiente","ImpactoDecision":"Se evalúa el lote desde el último control aceptable.","Responsable":"Julio Jefe (FQ)","FechaObjetivo":"2026-11-08","Sector":"Fisicoquímica"}},{"ID":"demo-3","Numero":"TNC-2026-0003","Anio":2026,"Estado":"Cerrado","CreadoPor":"Responsable SAC","CreadoEl":"2026-11-06T09:00","ModificadoPor":"Responsable SAC","ModificadoEl":"2026-11-06T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-06","EnsayoProceso":"Entrega de informes","DetectadoPor":"Responsable SAC","QuePaso":"Se incumplió el plazo de entrega acordado.","Interrumpido":"No","AccionInmediata":"Se informó la demora al cliente.","Solicitud":"DEMO-003","Clasificacion":"SNC","TipoDesvio":"Informe o entrega","ComprometeValidez":"No aplica","RepetirEnsayo":"No aplica","RetenerInformes":"No","NotificarCliente":"Sí","Aceptabilidad":"Aceptable con condiciones","Criticidad":"Media","RequiereCausa":"Sí","RequiereAC":"No","ImpactoDecision":"Resultados válidos. Cliente acepta nueva fecha de entrega.","Responsable":"Sofía Coordinadora (SAC)","FechaObjetivo":"2026-11-09","AccionFinal":"Informe entregado en la fecha aceptada por el cliente. Evidencia en correo DEMO-003.","CerradoPor":"Silvia SGI","FechaCierre":"2026-11-08","Sector":"Recepción y SAC"}},{"ID":"demo-4","Numero":"TNC-2026-0004","Anio":2026,"Estado":"En tratamiento","CreadoPor":"Analista C","CreadoEl":"2026-11-07T09:00","ModificadoPor":"Analista C","ModificadoEl":"2026-11-07T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-07","EnsayoProceso":"Preparación de muestras","Matriz":"Soja","DetectadoPor":"Analista C","QuePaso":"Se intercambiaron identificaciones durante la preparación.","Interrumpido":"Sí","AccionInmediata":"Se segregaron las alícuotas y retuvieron los informes.","Solicitud":"DEMO-004","Clasificacion":"Ambos","TipoDesvio":"Procesamiento de muestras","ComprometeValidez":"Sí","RepetirEnsayo":"Sí","RetenerInformes":"Sí","NotificarCliente":"Sí","Aceptabilidad":"No aceptable","Criticidad":"Alta","RequiereCausa":"Sí","RequiereAC":"Sí","ImpactoDecision":"Dos solicitudes afectadas. Se repite la preparación desde las muestras originales.","Responsable":"Julio Jefe (FQ)","FechaObjetivo":"2026-11-10","Sector":"Fisicoquímica"}},{"ID":"demo-5","Numero":"TNC-2026-0005","Anio":2026,"Estado":"Pendiente de evaluación","CreadoPor":"Analista D","CreadoEl":"2026-11-08T09:00","ModificadoPor":"Analista D","ModificadoEl":"2026-11-08T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-08","EnsayoProceso":"Ensayo instrumental","Equipo":"LFT-DEMO-05","Matriz":"Maíz","DetectadoPor":"Analista D","QuePaso":"El equipo perdió presión durante la corrida.","Interrumpido":"Sí","AccionInmediata":"Se detuvo y señalizó el equipo.","Solicitud":"DEMO-005","Sector":"Fisicoquímica"}},{"ID":"demo-6","Numero":"TNC-2026-0006","Anio":2026,"Estado":"Pendiente de evaluación","CreadoPor":"Analista E","CreadoEl":"2026-11-09T09:00","ModificadoPor":"Analista E","ModificadoEl":"2026-11-09T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-09","EnsayoProceso":"Recepción de muestras","Matriz":"Aceite","DetectadoPor":"Analista E","QuePaso":"Se detectó una identificación ilegible.","Interrumpido":"No","AccionInmediata":"Se aisló la muestra y se consultó al remitente.","Solicitud":"DEMO-006","Sector":"Recepción y SAC"}}]};
+const SEED = {"cols":{"TablaCasos":["ID","Numero","Anio","Sector","Estado","FechaDeteccion","EnsayoProceso","Equipo","Clasificacion","TipoDesvio","Criticidad","Responsable","FechaObjetivo","FechaCierre","CreadoPor","CreadoEl","ModificadoPor","ModificadoEl","Version","DatosJSON"],"TablaLog":["Fecha","Usuario","CasoID","Numero","Accion","Detalle"],"TablaUsuarios":["Email","Nombre","Rol","Sector","Activo"],"TablaPermisos":["Rol","Accion","Alcance","Estados"],"TablaEstados":["Estado","Orden","EtapasEditables","ACargoDe","EsInicial","EsFinal","Color"],"TablaTransiciones":["Accion","Etiqueta","Desde","Hacia","Confirmacion"],"TablaEtapas":["Etapa","Titulo","QuienCompleta","Orden"],"TablaCampos":["Clave","Etiqueta","Etapa","Tipo","Lista","ObligatorioPara","Default","Orden","Ayuda","Activo"],"TablaReglas":["Accion","Campo","Condicion","Mensaje"],"TablaListas":["Lista","Valor","Sector","Orden","Activo"],"TablaConfiguracion":["Clave","Valor","Descripcion"],"TablaGlosario":["Termino","Definicion","Categoria","Orden","Activo"]},"estados":[{"Estado":"Pendiente de evaluación","Orden":1,"EtapasEditables":"alta,evaluacion","ACargoDe":"Jefe / Coordinador del sector","EsInicial":"Sí","EsFinal":"No","Color":"#B7791F"},{"Estado":"En tratamiento","Orden":2,"EtapasEditables":"evaluacion,cierre","ACargoDe":"Jefe / Coordinador y SGI","EsInicial":"No","EsFinal":"No","Color":"#2B6CB0"},{"Estado":"Cerrado","Orden":3,"EtapasEditables":"","ACargoDe":"—","EsInicial":"No","EsFinal":"Sí","Color":"#4A7A5C"}],"transiciones":[{"Accion":"evaluar","Etiqueta":"Pasar a tratamiento","Desde":"Pendiente de evaluación","Hacia":"En tratamiento","Confirmacion":"¿Confirmás la evaluación y pasás el caso a tratamiento?"},{"Accion":"cerrar","Etiqueta":"Cerrar caso","Desde":"En tratamiento","Hacia":"Cerrado","Confirmacion":"SGI verificó el tratamiento y la evidencia. ¿Cerrás el caso?"},{"Accion":"reabrir","Etiqueta":"Reabrir","Desde":"Cerrado","Hacia":"En tratamiento","Confirmacion":"¿Reabrís el caso? Queda registrado en el historial."}],"etapas":[{"Etapa":"alta","Titulo":"Alta del sector","QuienCompleta":"Analista del sector","Orden":1},{"Etapa":"evaluacion","Titulo":"Evaluación de impacto y seguimiento","QuienCompleta":"Jefe / Coordinador","Orden":2},{"Etapa":"cierre","Titulo":"Tratamiento y cierre","QuienCompleta":"SGI","Orden":3}],"campos":[{"Clave":"Sector","Etiqueta":"Sector","Etapa":"alta","Tipo":"lista","Lista":"Sector","ObligatorioPara":"crear","Default":"sectorUsuario","Orden":1,"Ayuda":"","Activo":"Sí"},{"Clave":"FechaDeteccion","Etiqueta":"Fecha de detección","Etapa":"alta","Tipo":"fecha","Lista":"","ObligatorioPara":"crear","Default":"hoy","Orden":2,"Ayuda":"No puede ser futura.","Activo":"Sí"},{"Clave":"EnsayoProceso","Etiqueta":"Ensayo o proceso afectado","Etapa":"alta","Tipo":"lista","Lista":"EnsayoProceso","ObligatorioPara":"crear","Default":"","Orden":3,"Ayuda":"","Activo":"Sí"},{"Clave":"Equipo","Etiqueta":"Equipo asociado","Etapa":"alta","Tipo":"lista","Lista":"Equipo","ObligatorioPara":"","Default":"","Orden":4,"Ayuda":"","Activo":"Sí"},{"Clave":"Matriz","Etiqueta":"Matriz","Etapa":"alta","Tipo":"lista","Lista":"Matriz","ObligatorioPara":"","Default":"","Orden":5,"Ayuda":"","Activo":"Sí"},{"Clave":"DetectadoPor","Etiqueta":"Detectado por","Etapa":"alta","Tipo":"texto","Lista":"","ObligatorioPara":"crear","Default":"usuario","Orden":6,"Ayuda":"","Activo":"Sí"},{"Clave":"QuePaso","Etiqueta":"Qué pasó","Etapa":"alta","Tipo":"textolargo","Lista":"","ObligatorioPara":"crear","Default":"","Orden":7,"Ayuda":"","Activo":"Sí"},{"Clave":"Interrumpido","Etiqueta":"¿Se interrumpió el trabajo?","Etapa":"alta","Tipo":"lista","Lista":"SiNoNA","ObligatorioPara":"crear","Default":"","Orden":8,"Ayuda":"","Activo":"Sí"},{"Clave":"AccionInmediata","Etiqueta":"Acción inmediata","Etapa":"alta","Tipo":"textolargo","Lista":"","ObligatorioPara":"crear","Default":"","Orden":9,"Ayuda":"","Activo":"Sí"},{"Clave":"Solicitud","Etiqueta":"Solicitud asociada","Etapa":"alta","Tipo":"texto","Lista":"","ObligatorioPara":"","Default":"","Orden":10,"Ayuda":"","Activo":"Sí"},{"Clave":"Clasificacion","Etiqueta":"Clasificación","Etapa":"evaluacion","Tipo":"lista","Lista":"Clasificacion","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":1,"Ayuda":"","Activo":"Sí"},{"Clave":"TipoDesvio","Etiqueta":"Tipo de desvío","Etapa":"evaluacion","Tipo":"lista","Lista":"TipoDesvio","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":2,"Ayuda":"","Activo":"Sí"},{"Clave":"ComprometeValidez","Etiqueta":"¿Compromete la validez de resultados?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":3,"Ayuda":"","Activo":"Sí"},{"Clave":"RepetirEnsayo","Etiqueta":"¿Repetir el ensayo?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":4,"Ayuda":"","Activo":"Sí"},{"Clave":"RetenerInformes","Etiqueta":"¿Retener o modificar informes?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":5,"Ayuda":"","Activo":"Sí"},{"Clave":"NotificarCliente","Etiqueta":"¿Notificar al cliente?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":6,"Ayuda":"","Activo":"Sí"},{"Clave":"Aceptabilidad","Etiqueta":"Decisión sobre aceptabilidad","Etapa":"evaluacion","Tipo":"lista","Lista":"Aceptabilidad","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":7,"Ayuda":"","Activo":"Sí"},{"Clave":"Criticidad","Etiqueta":"Criticidad","Etapa":"evaluacion","Tipo":"lista","Lista":"Criticidad","ObligatorioPara":"cerrar","Default":"","Orden":8,"Ayuda":"","Activo":"Sí"},{"Clave":"RequiereCausa","Etiqueta":"¿Requiere análisis de causa?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":9,"Ayuda":"","Activo":"Sí"},{"Clave":"RequiereAC","Etiqueta":"¿Requiere Acción Correctiva?","Etapa":"evaluacion","Tipo":"lista","Lista":"SiNoNAPend","ObligatorioPara":"cerrar","Default":"","Orden":10,"Ayuda":"","Activo":"Sí"},{"Clave":"ImpactoDecision","Etiqueta":"Impacto y decisión (fundamento / alcance)","Etapa":"evaluacion","Tipo":"textolargo","Lista":"","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":11,"Ayuda":"Alcance sobre muestras, ensayos e informes. Registrar la concesión o disposición SNC si aplica.","Activo":"Sí"},{"Clave":"Responsable","Etiqueta":"Responsable del tratamiento","Etapa":"evaluacion","Tipo":"usuario","Lista":"","ObligatorioPara":"evaluar,cerrar","Default":"","Orden":12,"Ayuda":"","Activo":"Sí"},{"Clave":"FechaObjetivo","Etiqueta":"Fecha objetivo de cierre","Etapa":"evaluacion","Tipo":"fecha","Lista":"","ObligatorioPara":"evaluar","Default":"","Orden":13,"Ayuda":"","Activo":"Sí"},{"Clave":"InicioInterrupcion","Etiqueta":"Inicio de interrupción","Etapa":"evaluacion","Tipo":"fechahora","Lista":"","ObligatorioPara":"","Default":"","Orden":14,"Ayuda":"","Activo":"Sí"},{"Clave":"Reanudacion","Etiqueta":"Fecha de reanudación de trabajo","Etapa":"evaluacion","Tipo":"fechahora","Lista":"","ObligatorioPara":"","Default":"","Orden":15,"Ayuda":"","Activo":"Sí"},{"Clave":"AutorizaReanudacion","Etiqueta":"Autoriza la reanudación","Etapa":"evaluacion","Tipo":"usuario","Lista":"","ObligatorioPara":"","Default":"","Orden":16,"Ayuda":"","Activo":"Sí"},{"Clave":"HorasInterrupcion","Etiqueta":"Horas de interrupción","Etapa":"evaluacion","Tipo":"calculado","Lista":"","ObligatorioPara":"","Default":"horas(InicioInterrupcion,Reanudacion)","Orden":17,"Ayuda":"Se calcula con inicio y reanudación.","Activo":"Sí"},{"Clave":"AccionFinal","Etiqueta":"Acción final y evidencia de verificación","Etapa":"cierre","Tipo":"textolargo","Lista":"","ObligatorioPara":"cerrar","Default":"","Orden":1,"Ayuda":"","Activo":"Sí"},{"Clave":"FechaCierre","Etiqueta":"Fecha de cierre","Etapa":"cierre","Tipo":"fecha","Lista":"","ObligatorioPara":"cerrar","Default":"hoy@cerrar","Orden":2,"Ayuda":"Si queda vacía, se completa con la fecha del día al cerrar.","Activo":"Sí"},{"Clave":"CerradoPor","Etiqueta":"Cerrado por","Etapa":"cierre","Tipo":"auto","Lista":"","ObligatorioPara":"","Default":"usuario@cerrar","Orden":3,"Ayuda":"Se completa al cerrar con el usuario que cierra.","Activo":"Sí"},{"Clave":"RefNCAC","Etiqueta":"Referencia NC / AC","Etapa":"cierre","Tipo":"texto","Lista":"","ObligatorioPara":"","Default":"","Orden":4,"Ayuda":"Obligatoria si requiere Acción Correctiva.","Activo":"Sí"}],"reglas":[{"Accion":"cerrar","Campo":"RefNCAC","Condicion":"RequiereAC=Sí","Mensaje":"Completar la referencia NC / AC."},{"Accion":"cerrar","Campo":"InicioInterrupcion","Condicion":"Interrumpido=Sí;Clasificacion<>SNC;Aceptabilidad<>No aceptable","Mensaje":"Completar inicio, reanudación y quién la autoriza."},{"Accion":"cerrar","Campo":"Reanudacion","Condicion":"Interrumpido=Sí;Clasificacion<>SNC;Aceptabilidad<>No aceptable","Mensaje":"Completar inicio, reanudación y quién la autoriza."},{"Accion":"cerrar","Campo":"AutorizaReanudacion","Condicion":"Interrumpido=Sí;Clasificacion<>SNC;Aceptabilidad<>No aceptable","Mensaje":"Completar inicio, reanudación y quién la autoriza."}],"listas":[{"Lista":"SiNoNA","Valor":"Sí","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"SiNoNA","Valor":"No","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"SiNoNA","Valor":"No aplica","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"Sí","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"No","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"No aplica","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"SiNoNAPend","Valor":"Pendiente","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Clasificacion","Valor":"TNC","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Clasificacion","Valor":"SNC","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Clasificacion","Valor":"Ambos","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Equipo","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Transcripción de datos","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Control de calidad no conforme","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Recepción o conservación","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Procesamiento de muestras","Sector":"","Orden":5,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Método o procedimiento","Sector":"","Orden":6,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Reactivos o insumos","Sector":"","Orden":7,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Condiciones ambientales","Sector":"","Orden":8,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Informe o entrega","Sector":"","Orden":9,"Activo":"Sí"},{"Lista":"TipoDesvio","Valor":"Otro","Sector":"","Orden":10,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"Aceptable","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"Aceptable con condiciones","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"No aceptable","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"Pendiente","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Aceptabilidad","Valor":"No aplica","Sector":"","Orden":5,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Baja","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Media","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Alta","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Crítica","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Criticidad","Valor":"Pendiente","Sector":"","Orden":5,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Trigo","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Soja","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Maíz","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"Matriz","Valor":"Aceite","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"Sector","Valor":"Fisicoquímica","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"Sector","Valor":"Microbiología","Sector":"","Orden":2,"Activo":"Sí"},{"Lista":"Sector","Valor":"Recepción y SAC","Sector":"","Orden":3,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Emisión de informes","Sector":"","Orden":1,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Determinación de humedad","Sector":"Fisicoquímica","Orden":2,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Ensayo instrumental","Sector":"Fisicoquímica","Orden":3,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Preparación de muestras","Sector":"","Orden":4,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Recuento microbiano","Sector":"Microbiología","Orden":5,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Entrega de informes","Sector":"Recepción y SAC","Orden":6,"Activo":"Sí"},{"Lista":"EnsayoProceso","Valor":"Recepción de muestras","Sector":"Recepción y SAC","Orden":7,"Activo":"Sí"},{"Lista":"Equipo","Valor":"LFT-DEMO-02","Sector":"Fisicoquímica","Orden":1,"Activo":"Sí"},{"Lista":"Equipo","Valor":"LFT-DEMO-05","Sector":"Fisicoquímica","Orden":2,"Activo":"Sí"},{"Lista":"Equipo","Valor":"LFT-DEMO-11","Sector":"Microbiología","Orden":3,"Activo":"Sí"}],"permisos":[{"Rol":"Analista","Accion":"ver","Alcance":"sector","Estados":""},{"Rol":"Analista","Accion":"crear","Alcance":"sector","Estados":""},{"Rol":"Analista","Accion":"editar:alta","Alcance":"sector","Estados":""},{"Rol":"Analista","Accion":"exportar","Alcance":"sector","Estados":""},{"Rol":"Jefe/Coordinador","Accion":"ver","Alcance":"sector","Estados":""},{"Rol":"Jefe/Coordinador","Accion":"crear","Alcance":"sector","Estados":""},{"Rol":"Jefe/Coordinador","Accion":"editar:alta","Alcance":"sector","Estados":""},{"Rol":"Jefe/Coordinador","Accion":"editar:evaluacion","Alcance":"sector","Estados":""},{"Rol":"Jefe/Coordinador","Accion":"transicion:evaluar","Alcance":"sector","Estados":""},{"Rol":"Jefe/Coordinador","Accion":"exportar","Alcance":"sector","Estados":""},{"Rol":"SGI","Accion":"ver","Alcance":"todos","Estados":""},{"Rol":"SGI","Accion":"editar:evaluacion","Alcance":"todos","Estados":"En tratamiento"},{"Rol":"SGI","Accion":"editar:cierre","Alcance":"todos","Estados":""},{"Rol":"SGI","Accion":"transicion:cerrar","Alcance":"todos","Estados":""},{"Rol":"SGI","Accion":"exportar","Alcance":"todos","Estados":""},{"Rol":"Dirección","Accion":"ver","Alcance":"todos","Estados":""},{"Rol":"Dirección","Accion":"exportar","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"ver","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"crear","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"editar:alta","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"editar:evaluacion","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"editar:cierre","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"transicion:evaluar","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"transicion:cerrar","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"transicion:reabrir","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"exportar","Alcance":"todos","Estados":""},{"Rol":"Administrador","Accion":"admin","Alcance":"todos","Estados":""}],"config":[{"Clave":"NombreLaboratorio","Valor":"BCRlabs","Descripcion":"Se muestra en el encabezado y en el Excel exportado."},{"Clave":"CodigoFormulario","Valor":"LFORM.1037","Descripcion":"Código del formulario controlado."},{"Clave":"VersionFormulario","Valor":"1","Descripcion":"Versión del formulario controlado."},{"Clave":"TituloFormulario","Valor":"Trabajo no conforme: alta, evaluación de impacto y seguimiento","Descripcion":""},{"Clave":"PrefijoNumero","Valor":"TNC-","Descripcion":"El número queda PREFIJO + año de detección + guion + correlativo."},{"Clave":"DigitosNumero","Valor":"4","Descripcion":"Cantidad de dígitos del correlativo anual."},{"Clave":"ValoresIncompletos","Valor":"Pendiente","Descripcion":"Valores que cuentan como vacíos al validar un cambio de estado (separados por coma)."},{"Clave":"DiasAlertaVencimiento","Valor":"3","Descripcion":"Días antes de la fecha objetivo en que un caso aparece como 'por vencer'."},{"Clave":"ToleranciaReanudacionDias","Valor":"1","Descripcion":"Días después de la fecha de cierre en que todavía se acepta la reanudación."}],"usuarios_demo":[{"Email":"analista.fq@demo","Nombre":"Ana Analista (FQ)","Rol":"Analista","Sector":"Fisicoquímica","Activo":"Sí"},{"Email":"jefe.fq@demo","Nombre":"Julio Jefe (FQ)","Rol":"Jefe/Coordinador","Sector":"Fisicoquímica","Activo":"Sí"},{"Email":"analista.micro@demo","Nombre":"Marta Analista (Micro)","Rol":"Analista","Sector":"Microbiología","Activo":"Sí"},{"Email":"jefe.sac@demo","Nombre":"Sofía Coordinadora (SAC)","Rol":"Jefe/Coordinador","Sector":"Recepción y SAC","Activo":"Sí"},{"Email":"sgi@demo","Nombre":"Silvia SGI","Rol":"SGI","Sector":"","Activo":"Sí"},{"Email":"direccion@demo","Nombre":"Diego Dirección","Rol":"Dirección","Sector":"","Activo":"Sí"},{"Email":"admin@demo","Nombre":"Admin del sistema","Rol":"Administrador","Sector":"","Activo":"Sí"}],"casos_demo":[{"ID":"demo-1","Numero":"TNC-2026-0001","Anio":2026,"Estado":"Cerrado","CreadoPor":"Analista A","CreadoEl":"2026-11-04T09:00","ModificadoPor":"Analista A","ModificadoEl":"2026-11-04T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-04","EnsayoProceso":"Emisión de informes","DetectadoPor":"Analista A","QuePaso":"Error de transcripción detectado antes de emitir.","Interrumpido":"Sí","AccionInmediata":"Se retuvo el informe.","Solicitud":"DEMO-001","Clasificacion":"TNC","TipoDesvio":"Transcripción de datos","ComprometeValidez":"No","RepetirEnsayo":"No","RetenerInformes":"Sí","NotificarCliente":"No","Aceptabilidad":"Aceptable","Criticidad":"Baja","RequiereCausa":"No","RequiereAC":"No","ImpactoDecision":"Dato original correcto. Se verificaron todas las transcripciones de la solicitud.","Responsable":"Sofía Coordinadora (SAC)","FechaObjetivo":"2026-11-07","InicioInterrupcion":"2026-11-04T09:36","Reanudacion":"2026-11-04T12:00","AutorizaReanudacion":"Sofía Coordinadora (SAC)","AccionFinal":"Se corrigió y cotejó el informe con el registro original. Verificación documentada.","CerradoPor":"Silvia SGI","FechaCierre":"2026-11-06","Sector":"Recepción y SAC"}},{"ID":"demo-2","Numero":"TNC-2026-0002","Anio":2026,"Estado":"En tratamiento","CreadoPor":"Analista B","CreadoEl":"2026-11-05T09:00","ModificadoPor":"Analista B","ModificadoEl":"2026-11-05T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-05","EnsayoProceso":"Determinación de humedad","Equipo":"LFT-DEMO-02","Matriz":"Trigo","DetectadoPor":"Analista B","QuePaso":"Control de calidad fuera del criterio de aceptación.","Interrumpido":"Sí","AccionInmediata":"Se detuvo la secuencia y se retuvieron resultados.","Solicitud":"DEMO-002","Clasificacion":"TNC","TipoDesvio":"Control de calidad no conforme","ComprometeValidez":"Pendiente","RepetirEnsayo":"Pendiente","RetenerInformes":"Sí","NotificarCliente":"Pendiente","Aceptabilidad":"Pendiente","Criticidad":"Alta","RequiereCausa":"Sí","RequiereAC":"Pendiente","ImpactoDecision":"Se evalúa el lote desde el último control aceptable.","Responsable":"Julio Jefe (FQ)","FechaObjetivo":"2026-11-08","Sector":"Fisicoquímica"}},{"ID":"demo-3","Numero":"TNC-2026-0003","Anio":2026,"Estado":"Cerrado","CreadoPor":"Responsable SAC","CreadoEl":"2026-11-06T09:00","ModificadoPor":"Responsable SAC","ModificadoEl":"2026-11-06T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-06","EnsayoProceso":"Entrega de informes","DetectadoPor":"Responsable SAC","QuePaso":"Se incumplió el plazo de entrega acordado.","Interrumpido":"No","AccionInmediata":"Se informó la demora al cliente.","Solicitud":"DEMO-003","Clasificacion":"SNC","TipoDesvio":"Informe o entrega","ComprometeValidez":"No aplica","RepetirEnsayo":"No aplica","RetenerInformes":"No","NotificarCliente":"Sí","Aceptabilidad":"Aceptable con condiciones","Criticidad":"Media","RequiereCausa":"Sí","RequiereAC":"No","ImpactoDecision":"Resultados válidos. Cliente acepta nueva fecha de entrega.","Responsable":"Sofía Coordinadora (SAC)","FechaObjetivo":"2026-11-09","AccionFinal":"Informe entregado en la fecha aceptada por el cliente. Evidencia en correo DEMO-003.","CerradoPor":"Silvia SGI","FechaCierre":"2026-11-08","Sector":"Recepción y SAC"}},{"ID":"demo-4","Numero":"TNC-2026-0004","Anio":2026,"Estado":"En tratamiento","CreadoPor":"Analista C","CreadoEl":"2026-11-07T09:00","ModificadoPor":"Analista C","ModificadoEl":"2026-11-07T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-07","EnsayoProceso":"Preparación de muestras","Matriz":"Soja","DetectadoPor":"Analista C","QuePaso":"Se intercambiaron identificaciones durante la preparación.","Interrumpido":"Sí","AccionInmediata":"Se segregaron las alícuotas y retuvieron los informes.","Solicitud":"DEMO-004","Clasificacion":"Ambos","TipoDesvio":"Procesamiento de muestras","ComprometeValidez":"Sí","RepetirEnsayo":"Sí","RetenerInformes":"Sí","NotificarCliente":"Sí","Aceptabilidad":"No aceptable","Criticidad":"Alta","RequiereCausa":"Sí","RequiereAC":"Sí","ImpactoDecision":"Dos solicitudes afectadas. Se repite la preparación desde las muestras originales.","Responsable":"Julio Jefe (FQ)","FechaObjetivo":"2026-11-10","Sector":"Fisicoquímica"}},{"ID":"demo-5","Numero":"TNC-2026-0005","Anio":2026,"Estado":"Pendiente de evaluación","CreadoPor":"Analista D","CreadoEl":"2026-11-08T09:00","ModificadoPor":"Analista D","ModificadoEl":"2026-11-08T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-08","EnsayoProceso":"Ensayo instrumental","Equipo":"LFT-DEMO-05","Matriz":"Maíz","DetectadoPor":"Analista D","QuePaso":"El equipo perdió presión durante la corrida.","Interrumpido":"Sí","AccionInmediata":"Se detuvo y señalizó el equipo.","Solicitud":"DEMO-005","Sector":"Fisicoquímica"}},{"ID":"demo-6","Numero":"TNC-2026-0006","Anio":2026,"Estado":"Pendiente de evaluación","CreadoPor":"Analista E","CreadoEl":"2026-11-09T09:00","ModificadoPor":"Analista E","ModificadoEl":"2026-11-09T09:00","Version":1,"datos":{"FechaDeteccion":"2026-11-09","EnsayoProceso":"Recepción de muestras","Matriz":"Aceite","DetectadoPor":"Analista E","QuePaso":"Se detectó una identificación ilegible.","Interrumpido":"No","AccionInmediata":"Se aisló la muestra y se consultó al remitente.","Solicitud":"DEMO-006","Sector":"Recepción y SAC"}}],"glosario":[{"Termino":"TNC","Definicion":"Trabajo no conforme. (Ejemplo: reemplazar por la definición del SGI.)","Categoria":"Siglas","Orden":1,"Activo":"Sí"},{"Termino":"AC","Definicion":"Acción correctiva. (Ejemplo: reemplazar por la definición del SGI.)","Categoria":"Siglas","Orden":2,"Activo":"Sí"},{"Termino":"Reanudación","Definicion":"Fecha y hora en que efectivamente se retomó el trabajo interrumpido. (Ejemplo.)","Categoria":"Campos del formulario","Orden":1,"Activo":"Sí"}]};
 
 const T = {
   casos: 'TablaCasos', log: 'TablaLog', usuarios: 'TablaUsuarios', permisos: 'TablaPermisos',
   estados: 'TablaEstados', transiciones: 'TablaTransiciones', etapas: 'TablaEtapas',
-  campos: 'TablaCampos', reglas: 'TablaReglas', listas: 'TablaListas', config: 'TablaConfiguracion'
+  campos: 'TablaCampos', reglas: 'TablaReglas', listas: 'TablaListas', config: 'TablaConfiguracion', glosario: 'TablaGlosario'
 };
-const TABLAS_INICIO = [T.casos, T.usuarios, T.permisos, T.estados, T.transiciones, T.etapas, T.campos, T.reglas, T.listas, T.config];
-const TABLAS_ADMIN = [T.usuarios, T.permisos, T.listas, T.campos, T.reglas, T.estados, T.transiciones, T.etapas, T.config];
+const TABLAS_INICIO = [T.casos, T.usuarios, T.permisos, T.estados, T.transiciones, T.etapas, T.campos, T.reglas, T.listas, T.config, T.glosario];
+/* Tablas que se agregaron después de la primera versión del libro: si faltan, la app sigue funcionando */
+const TABLAS_OPCIONALES = [T.glosario];
+/* Estructura que la app puede crear sola desde Administración → Actualizar el libro */
+const ESTRUCTURA = { tablas: { TablaGlosario: { hoja: 'Glosario', headers: ['Termino', 'Definicion', 'Categoria', 'Orden', 'Activo'] } }, columnas: { TablaPermisos: ['Estados'] } };
+const TABLAS_ADMIN = [T.usuarios, T.permisos, T.listas, T.glosario, T.campos, T.reglas, T.estados, T.transiciones, T.etapas, T.config];
 const AYUDA_ADMIN = {
   TablaUsuarios: 'Email igual al de la cuenta Microsoft. Rol igual a uno de TablaPermisos. Sector: uno o varios separados por coma; vacío para roles con alcance "todos". Para dar de baja, Activo = No.',
-  TablaPermisos: 'Una fila por rol y acción. Acciones: ver, crear, editar:alta, editar:evaluacion, editar:cierre, transicion:<acción>, exportar, admin. Alcance: sector o todos.',
+  TablaPermisos: 'Una fila por rol y acción. Acciones: ver, crear, editar:alta, editar:evaluacion, editar:cierre, transicion:<acción>, exportar, admin. Alcance: sector o todos. Estados: en qué estados vale ese permiso (vacío = en todos).',
+  TablaGlosario: 'Términos y definiciones que ve todo el equipo en la sección Glosario. Para ocultar un término, Activo = No.',
   TablaListas: 'Valores de las listas desplegables. Sector vacío = vale para todos. Para dar de baja un valor, Activo = No.',
   TablaCampos: 'Tipo: texto, textolargo, fecha, fechahora, lista, sugerencia, usuario, calculado, auto. ObligatorioPara: crear, evaluar, cerrar (separadas por coma). Default: hoy, ahora, usuario, sectorUsuario o un texto; con @acción se completa al ejecutar esa acción. No cambiar la Clave de un campo en uso.',
   TablaReglas: 'Campo obligatorio cuando se cumple la condición. Condición: Campo=Valor o Campo<>Valor; varias separadas por punto y coma.',
@@ -236,6 +250,9 @@ const si = v => /^s[ií]$/i.test(s(v));
 const pad = n => String(n).padStart(2, '0');
 const lista = v => s(v).split(',').map(x => x.trim()).filter(Boolean);
 const pausa = (ms = 120) => new Promise(r => setTimeout(r, ms));
+/* Compara sin importar mayúsculas, tildes ni espacios extra: "Fisicoquimica" = "Fisicoquímica" */
+const norm = v => low(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+const incluye = (arr, v) => arr.some(x => norm(x) === norm(v));
 
 function hoyISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 function ahoraISO() { const d = new Date(); return `${hoyISO()}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
@@ -262,6 +279,11 @@ function fmtFecha(v) {
   return /[T ]\d{2}:\d{2}/.test(s(v)) ? `${base} ${pad(d.getHours())}:${pad(d.getMinutes())}` : base;
 }
 const hoy0 = () => parseFecha(hoyISO());
+function fechaLarga(v) {
+  const d = parseFecha(v); if (!d) return '';
+  const t = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return /[T ]\d{2}:\d{2}/.test(s(v)) ? `${t}, ${pad(d.getHours())}:${pad(d.getMinutes())} h` : t;
+}
 const fmtNum = n => (n === null || n === undefined || n === '') ? '—' : Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
 const dias = (a, b) => Math.round((b - a) / 86400000);
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
@@ -271,6 +293,19 @@ const textoSeguro = v => { const t = s(v); return /^[=+\-@]/.test(t) ? "'" + t :
 function toast(msg, tipo) {
   const d = document.createElement('div'); d.textContent = msg; if (tipo) d.className = tipo;
   $('#toast').appendChild(d); setTimeout(() => d.remove(), tipo === 'error' ? 9000 : 4000);
+}
+function confirmar(titulo, texto, boton = 'Confirmar') {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal-fondo';
+    d.innerHTML = `<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTit" aria-describedby="mTxt"><h2 id="mTit">${esc(titulo)}</h2><p id="mTxt">${esc(texto)}</p>
+      <div class="acciones"><button class="btn" data-m="no">Cancelar</button><button class="btn prim" data-m="si">${esc(boton)}</button></div></div>`;
+    document.body.appendChild(d);
+    const tecla = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(false); } };
+    const fin = v => { d.remove(); document.removeEventListener('keydown', tecla, true); res(v); };
+    document.addEventListener('keydown', tecla, true);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) fin(b.dataset.m === 'si'); });
+    d.querySelector('[data-m="si"]').focus();
+  });
 }
 async function ocupado(texto, fn) {
   const o = document.createElement('div'); o.className = 'ocupado'; o.innerHTML = `<span>${esc(texto)}</span>`;
@@ -301,10 +336,11 @@ async function tokenGraph() {
 async function graph(ruta, opt = {}) {
   const metodo = (opt.method || 'GET').toUpperCase();
   const reintentables = metodo === 'GET' ? [404, 409, 429, 500, 502, 503, 504] : [404, 409, 429];
-  const intentos = 5;
+  const intentos = opt.intentos || 5;
   for (let n = 1; ; n++) {
+    const { intentos: _i, ...optFetch } = opt;
     const r = await fetch('https://graph.microsoft.com/v1.0' + ruta, {
-      ...opt, headers: { Authorization: 'Bearer ' + await tokenGraph(), 'Content-Type': 'application/json', ...(opt.headers || {}) }
+      ...optFetch, headers: { Authorization: 'Bearer ' + await tokenGraph(), 'Content-Type': 'application/json', ...(opt.headers || {}) }
     });
     if (r.ok) return r.status === 204 ? null : r.json();
     let msg = `${r.status} ${r.statusText}`, codigo = '';
@@ -324,7 +360,7 @@ async function diagnosticarLibro() {
   try {
     await graph(`/sites/${CONFIG.siteId}/drive/items/${CONFIG.itemId}?$select=name`);
   } catch (e) {
-    if (e.status === 404) return 'No se encuentra el libro con el itemId configurado. ¿Se borró y se volvió a subir, o se reemplazó por otra copia? En ese caso cambia el itemId y hay que volver a obtenerlo.';
+    if (e.status === 404) return 'SharePoint no muestra el libro a esta cuenta. Lo más común es que la cuenta no tenga permiso sobre el archivo o la carpeta 1037 (SharePoint responde "no encontrado" en lugar de "sin permiso"). Si otra cuenta con permiso sí puede entrar, falta compartirle el archivo con permiso de edición. Si nadie puede entrar, puede que el archivo se haya reemplazado y cambiado su itemId.';
     if (e.status === 403 || e.status === 401) return 'Tu cuenta no tiene permiso sobre el libro en SharePoint. Pedí permiso de edición sobre la carpeta 1037.';
     return '';
   }
@@ -338,8 +374,8 @@ async function diagnosticarLibro() {
 }
 
 const DBGraph = {
-  async leer(n) {
-    const r = await graph(`${BASE()}/tables('${n}')/range?$select=values`);
+  async leer(n, opc = {}) {
+    const r = await graph(`${BASE()}/tables('${n}')/range?$select=values`, opc.opcional ? { intentos: 2 } : {});
     const [cab, ...data] = r.values; const headers = cab.map(s); HEADERS[n] = headers;
     return { headers, rows: data.map((a, i) => filaObj(headers, a, i)).filter(noVacia) };
   },
@@ -358,23 +394,41 @@ const DBGraph = {
   },
   async eliminar(n, i) {
     await graph(`${BASE()}/tables('${n}')/rows/$/itemAt(index=${i})`, { method: 'DELETE' });
+  },
+  async crearTabla(hoja, n, headers) {
+    let existe = true;
+    try { await graph(`${BASE()}/worksheets('${encodeURIComponent(hoja)}')?$select=name`, { intentos: 1 }); }
+    catch (e) { if (e.status === 404) existe = false; else throw e; }
+    if (!existe) await graph(`${BASE()}/worksheets/add`, { method: 'POST', body: JSON.stringify({ name: hoja }) });
+    const col = String.fromCharCode(64 + headers.length);
+    await graph(`${BASE()}/worksheets('${encodeURIComponent(hoja)}')/range(address='A1:${col}1')`, { method: 'PATCH', body: JSON.stringify({ values: [headers] }) });
+    const tb = await graph(`${BASE()}/tables/add`, { method: 'POST', body: JSON.stringify({ address: `${hoja}!A1:${col}1`, hasHeaders: true }) });
+    await graph(`${BASE()}/tables/${encodeURIComponent(tb.id)}`, { method: 'PATCH', body: JSON.stringify({ name: n }) });
+  },
+  async agregarColumna(n, header) {
+    const r = await graph(`${BASE()}/tables('${n}')/range?$select=values`);
+    const values = [[header], ...Array.from({ length: r.values.length - 1 }, () => [''])];
+    await graph(`${BASE()}/tables('${n}')/columns/add`, { method: 'POST', body: JSON.stringify({ index: null, values }) });
+    delete HEADERS[n];
   }
 };
 
 const MEM = {};
 const DBDemo = {
-  async leer(n) { await pausa(); const t = MEM[n]; return { headers: [...t.headers], rows: t.data.map((a, i) => filaObj(t.headers, a, i)).filter(noVacia) }; },
+  async leer(n) { await pausa(); const t = MEM[n]; if (!t) { const e = new Error('The resource could not be found.'); e.status = 404; throw e; } return { headers: [...t.headers], rows: t.data.map((a, i) => filaObj(t.headers, a, i)).filter(noVacia) }; },
   async agregar(n, obj) { await pausa(); const t = MEM[n]; t.data.push(t.headers.map(h => obj[h] ?? '')); return t.data.length - 1; },
   async actualizar(n, i, obj) { await pausa(); const t = MEM[n]; t.data[i] = t.headers.map(h => obj[h] ?? ''); },
-  async eliminar(n, i) { await pausa(); MEM[n].data.splice(i, 1); }
+  async eliminar(n, i) { await pausa(); MEM[n].data.splice(i, 1); },
+  async crearTabla(hoja, n, headers) { await pausa(); MEM[n] = { headers: [...headers], data: [] }; },
+  async agregarColumna(n, header) { await pausa(); MEM[n].headers.push(header); MEM[n].data.forEach(r => r.push('')); }
 };
 function iniciarMemoria() {
   for (const [n, cols] of Object.entries(SEED.cols)) MEM[n] = { headers: cols, data: [] };
-  const poner = (n, arr) => { MEM[n].data = arr.map(o => MEM[n].headers.map(h => o[h] ?? '')); };
+  const poner = (n, arr) => { if (!MEM[n]) return; MEM[n].data = arr.map(o => MEM[n].headers.map(h => o[h] ?? '')); };
   poner(T.estados, SEED.estados); poner(T.transiciones, SEED.transiciones); poner(T.etapas, SEED.etapas);
   poner(T.campos, SEED.campos); poner(T.reglas, SEED.reglas); poner(T.listas, SEED.listas);
   poner(T.permisos, SEED.permisos); poner(T.config, SEED.config); poner(T.usuarios, SEED.usuarios_demo);
-  poner(T.casos, SEED.casos_demo.map(casoAFila));
+  poner(T.casos, SEED.casos_demo.map(casoAFila)); poner(T.glosario, SEED.glosario || []);
 }
 const DB = DEMO ? DBDemo : DBGraph;
 
@@ -413,7 +467,8 @@ function armarCatalogos() {
   R(T.listas).filter(activo).sort((a, b) => (+a.Orden || 0) - (+b.Orden || 0)).forEach(r => {
     (CAT.listas[s(r.Lista)] = CAT.listas[s(r.Lista)] || []).push({ valor: s(r.Valor), sectores: lista(r.Sector) });
   });
-  CAT.permisos = R(T.permisos).map(r => ({ rol: low(r.Rol), accion: low(r.Accion), alcance: low(r.Alcance) || 'sector' }));
+  CAT.permisos = R(T.permisos).map(r => ({ rol: low(r.Rol), accion: low(r.Accion), alcance: low(r.Alcance) || 'sector', estados: lista(r.Estados) }));
+  CAT.glosario = R(T.glosario).filter(activo).map(r => ({ termino: s(r.Termino), definicion: s(r.Definicion), categoria: s(r.Categoria), orden: +r.Orden || 0 })).filter(g => g.termino);
   CAT.usuarios = R(T.usuarios).map(r => ({ email: low(r.Email), nombre: s(r.Nombre) || s(r.Email), rol: s(r.Rol), sectores: lista(r.Sector), activo: activo(r) }));
 }
 const estadoDe = nombre => CAT.estados.find(e => e.estado === nombre);
@@ -435,7 +490,7 @@ function puede(accion, caso) {
   const ps = permisosDe(accion); if (!ps.length) return false;
   if (!caso) return true;
   const sector = s(caso.datos ? caso.datos.Sector : caso.Sector);
-  return ps.some(p => p.alcance === 'todos' || USER.sectores.includes(sector));
+  return ps.some(p => (p.alcance === 'todos' || incluye(USER.sectores, sector)) && (!p.estados.length || !caso.Estado || incluye(p.estados, caso.Estado)));
 }
 const alcanceTodos = accion => permisosDe(accion).some(p => p.alcance === 'todos');
 const casosVisibles = () => APP.casos.filter(c => puede('ver', c));
@@ -470,8 +525,10 @@ async function cargarTodo() {
   const trabajador = async () => {
     while (cola.length) {
       const [n, i] = cola.shift();
-      try { res[i] = await DB.leer(n); }
-      catch (e) { const err = new Error(`No se pudo leer ${n}. ${e.message}`); err.status = e.status; throw err; }
+      try { res[i] = await DB.leer(n, { opcional: TABLAS_OPCIONALES.includes(n) }); }
+      catch (e) {
+        if (TABLAS_OPCIONALES.includes(n) && e.status === 404) { res[i] = { headers: [], rows: [], falta: true }; continue; }
+        const err = new Error(`No se pudo leer ${n}. ${e.message}`); err.status = e.status; throw err; }
     }
   };
   await Promise.all([trabajador(), trabajador(), trabajador()]);
@@ -489,6 +546,30 @@ function revisarIntegridad() {
     else vistos.set(c.Numero, c);
     if (c.roto) APP.avisos.push(`El caso ${c.Numero || c.ID} tiene la columna DatosJSON dañada.`);
   });
+  const sectores = (CAT.listas.Sector || []).map(x => x.valor);
+  Object.entries(CAT.listas).forEach(([nombre, items]) => {
+    if (nombre === 'Sector') return;
+    items.forEach(x => x.sectores.filter(sc => !incluye(sectores, sc)).forEach(sc =>
+      APP.avisos.push(`En TablaListas, "${x.valor}" (lista ${nombre}) tiene el sector "${sc}", que no está en la lista Sector: no se va a mostrar en ningún sector.`)));
+  });
+  APP.faltante = faltaEstructura();
+  if (APP.faltante.length) APP.avisos.push(`El libro necesita actualizarse (${APP.faltante.join('; ')}). Andá a Administración → Actualizar el libro.`);
+}
+function faltaEstructura() {
+  const f = [];
+  Object.keys(ESTRUCTURA.tablas).forEach(n => { if (!RAW[n] || RAW[n].falta) f.push(`falta la tabla ${n}`); });
+  Object.entries(ESTRUCTURA.columnas).forEach(([n, cols]) => cols.forEach(c => { if (RAW[n] && !RAW[n].headers.includes(c)) f.push(`falta la columna ${c} en ${n}`); }));
+  return f;
+}
+async function actualizarLibro() {
+  if (!await confirmar('Actualizar el libro', `Se van a agregar al Excel de SharePoint:\n• ${APP.faltante.join('\n• ')}\n\nNo se modifica ni se borra ningún dato existente.`, 'Actualizar')) return;
+  const ok = await ocupado('Actualizando el libro…', async () => {
+    for (const [n, def] of Object.entries(ESTRUCTURA.tablas)) if (!RAW[n] || RAW[n].falta) await DB.crearTabla(def.hoja, n, def.headers);
+    for (const [n, cols] of Object.entries(ESTRUCTURA.columnas)) for (const c of cols) if (RAW[n] && !RAW[n].headers.includes(c)) await DB.agregarColumna(n, c);
+    await registrarLog({ ID: '', Numero: 'libro' }, 'administración: actualizar estructura', { agregado: APP.faltante.join('; ') });
+    await cargarTodo(); identificar(); return true;
+  });
+  if (ok) { toast('Libro actualizado.'); APP.admin.filas = null; render(); }
 }
 
 /* Numeración por orden de llegada de las filas: dos altas simultáneas no se pisan */
@@ -568,13 +649,13 @@ function validar(accion, d) {
   const hoy = hoy0(), det = parseFecha(d.FechaDeteccion), ini = parseFecha(d.InicioInterrupcion), rea = parseFecha(d.Reanudacion);
   if (det && det > hoy) add('FechaDeteccion', 'La fecha de detección no puede ser futura.');
   if (ini && rea && rea < ini) add('Reanudacion', 'La reanudación debe ser posterior al inicio de la interrupción.');
-  if (rea && rea > new Date()) add('Reanudacion', 'La reanudación no puede ser futura.');
+  if (rea && rea > new Date()) add('Reanudacion', `La reanudación (${fmtFecha(d.Reanudacion)}) no puede ser posterior a este momento: se registra cuando el trabajo ya se retomó.`);
   const cie = parseFecha(d.FechaCierre);
   if (accion === 'cerrar' && cie) {
     if ((det && cie < det) || cie > hoy) add('FechaCierre', 'La fecha de cierre debe estar entre la detección y hoy.');
     if (rea) {
       const tol = +cfg('ToleranciaReanudacionDias', '1') || 0, lim = new Date(cie); lim.setDate(lim.getDate() + tol);
-      if (rea > lim) add('Reanudacion', `La reanudación debe ocurrir a más tardar ${tol ? tol + ' día(s) después de' : 'el día de'} la fecha de cierre.`);
+      if (rea > lim) add('Reanudacion', `La reanudación (${fmtFecha(d.Reanudacion)}) no puede ser posterior al ${fmtFecha(`${lim.getFullYear()}-${pad(lim.getMonth() + 1)}-${pad(lim.getDate())}`)} (fecha de cierre ${fmtFecha(d.FechaCierre)}${tol ? ' más ' + tol + ' día(s)' : ''}).`);
     }
   }
   return errs;
@@ -657,7 +738,7 @@ function tarjeta(c) {
 }
 
 function render() {
-  const nav = [['inicio', 'Inicio'], ['casos', 'Casos'], ['indicadores', 'Indicadores']];
+  const nav = [['inicio', 'Inicio'], ['casos', 'Casos'], ['indicadores', 'Indicadores'], ['glosario', 'Glosario']];
   if (puede('admin')) nav.push(['admin', 'Administración']);
   const lab = cfg('NombreLaboratorio', 'BCRlabs'), cod = cfg('CodigoFormulario', 'LFORM.1037'), ver = cfg('VersionFormulario');
   const demo = DEMO ? `<label class="demo">Demostración, no guarda en SharePoint. Ver como:
@@ -680,11 +761,34 @@ function vistaHTML() {
   switch (APP.vista) {
     case 'casos': return avisos + vistaCasos();
     case 'indicadores': return vistaIndicadores();
+    case 'glosario': return vistaGlosario();
     case 'admin': return puede('admin') ? vistaAdmin() : '';
     default: return avisos + vistaInicio();
   }
 }
 function repintarMain() { const m = $('#main'); if (m) m.innerHTML = vistaHTML(); }
+
+/* ---------- Glosario ---------- */
+function vistaGlosario() {
+  if (RAW[T.glosario] && RAW[T.glosario].falta) {
+    return `<div class="cab"><div><h1>Glosario</h1></div></div><p class="vacio">El glosario todavía no está creado en el libro.${puede('admin') ? ' Podés crearlo desde Administración → Actualizar el libro.' : ' Avisale al administrador.'}</p>`;
+  }
+  return `<div class="cab"><div><h1>Glosario</h1><p>Términos y definiciones del registro de trabajo no conforme.${puede('admin') ? ' Se editan en Administración → TablaGlosario.' : ''}</p></div></div>
+    <div class="filtros"><label class="q">Buscar<input type="search" id="glosarioBuscar" value="${esc(APP.glosarioQ || '')}" placeholder="Término o parte de la definición"></label></div>
+    <div id="glosarioLista" class="panel glosario">${glosarioListaHTML()}</div>`;
+}
+function glosarioListaHTML() {
+  const q = norm(APP.glosarioQ || '');
+  const lst = CAT.glosario.filter(g => !q || norm(g.termino + ' ' + g.definicion).includes(q))
+    .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.orden - b.orden || a.termino.localeCompare(b.termino));
+  if (!lst.length) return `<p class="sub">${CAT.glosario.length ? 'No hay términos que coincidan.' : 'Todavía no hay términos cargados.'}</p>`;
+  let html = '', cat = null;
+  lst.forEach(g => {
+    if (g.categoria !== cat) { if (cat !== null) html += '</dl>'; cat = g.categoria; html += (cat ? `<h3>${esc(cat)}</h3>` : '') + '<dl>'; }
+    html += `<dt>${esc(g.termino)}</dt><dd>${esc(g.definicion)}</dd>`;
+  });
+  return html + '</dl>';
+}
 
 /* ---------- Inicio ---------- */
 function vistaInicio() {
@@ -849,7 +953,7 @@ const OBLIGATORIAS_ADMIN = {
   TablaUsuarios: ['Email', 'Nombre', 'Rol', 'Activo'], TablaPermisos: ['Rol', 'Accion', 'Alcance'],
   TablaListas: ['Lista', 'Valor'], TablaCampos: ['Clave', 'Etiqueta', 'Etapa', 'Tipo'],
   TablaReglas: ['Accion', 'Campo'], TablaEstados: ['Estado'], TablaTransiciones: ['Accion', 'Desde', 'Hacia'],
-  TablaEtapas: ['Etapa', 'Titulo'], TablaConfiguracion: ['Clave']
+  TablaEtapas: ['Etapa', 'Titulo'], TablaConfiguracion: ['Clave'], TablaGlosario: ['Termino', 'Definicion']
 };
 function opcionesAdmin(tabla, h) {
   const R = n => (RAW[n] ? RAW[n].rows : []);
@@ -868,9 +972,11 @@ function opcionesAdmin(tabla, h) {
     TablaUsuarios: { Rol: { modo: 'select', valores: roles }, Sector: { modo: 'multi', valores: sectores } },
     TablaPermisos: {
       Rol: { modo: 'sugerencia', valores: roles },
+      Estados: { modo: 'multi', valores: estados },
       Accion: { modo: 'select', valores: ['ver', 'crear', ...etapas.map(e => 'editar:' + e), ...accionesTr.map(a => 'transicion:' + a), 'exportar', 'admin'] },
       Alcance: { modo: 'select', valores: ['sector', 'todos'] }
     },
+    TablaGlosario: { Categoria: { modo: 'sugerencia', valores: unicos(filas(T.glosario).map(r => r.Categoria)) } },
     TablaListas: { Lista: { modo: 'sugerencia', valores: listas }, Sector: { modo: 'multi', valores: sectores } },
     TablaCampos: {
       Etapa: { modo: 'select', valores: etapas }, Tipo: { modo: 'select', valores: TIPOS_CAMPO },
@@ -923,9 +1029,10 @@ function vistaAdmin() {
   if (!a.filas) { cargarAdmin(); return '<p class="vacio">Cargando…</p>'; }
   const q = low(a.buscar);
   const visibles = a.filas.map((f, i) => [f, i]).filter(([f]) => !q || a.headers.some(h => low(f[h]).includes(q)));
-  return `<div class="cab"><div><h1>Administración</h1><p>Los cambios se escriben en el libro de SharePoint y quedan en el historial.</p></div></div>
+  const actualizar = APP.faltante && APP.faltante.length ? `<div class="aviso">El libro de SharePoint es de una versión anterior de la app: ${esc(APP.faltante.join('; '))}. <button class="btn" data-act="actualizar-libro">Actualizar el libro</button></div>` : '';
+  return `<div class="cab"><div><h1>Administración</h1><p>Los cambios se escriben en el libro de SharePoint y quedan en el historial.</p></div></div>${actualizar}
     <div class="filtros">
-      <label>Tabla<select id="adminTabla">${TABLAS_ADMIN.map(n => `<option${n === a.tabla ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Tabla<select id="adminTabla">${TABLAS_ADMIN.filter(n => !(RAW[n] && RAW[n].falta)).map(n => `<option${n === a.tabla ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="q">Filtrar filas<input type="search" id="adminBuscar" value="${esc(a.buscar)}"></label>
       <button class="btn" data-act="admin-agregar">Agregar fila</button>
       <button class="btn prim" data-act="admin-guardar"${a.sucio.size ? '' : ' disabled'}>Guardar cambios${a.sucio.size ? ` (${a.sucio.size})` : ''}</button>
@@ -972,10 +1079,10 @@ async function guardarAdmin() {
    ===================================================================== */
 function opcionesLista(f, d) {
   const items = CAT.listas[f.lista] || [];
-  let vals = items.filter(x => !x.sectores.length || !d.Sector || x.sectores.includes(d.Sector)).map(x => x.valor);
+  let vals = items.filter(x => !x.sectores.length || !d.Sector || incluye(x.sectores, d.Sector)).map(x => x.valor);
   if (f.lista === 'Sector') {
     const acc = APP.form && !APP.form.nuevo ? 'editar:alta' : 'crear';
-    if (USER && !alcanceTodos(acc)) vals = vals.filter(v => USER.sectores.includes(v));
+    if (USER && !alcanceTodos(acc)) vals = vals.filter(v => incluye(USER.sectores, v));
   }
   return vals;
 }
@@ -996,10 +1103,14 @@ function campoHTML(f, d, editable, acciones) {
   const attrs = `id="${id}" data-campo="${esc(f.clave)}"`;
   switch (f.tipo) {
     case 'textolargo': ctrl = `<textarea ${attrs}>${esc(v)}</textarea>`; break;
-    case 'fecha': ctrl = `<input type="date" ${attrs} value="${esc(v.slice(0, 10))}">`; break;
-    case 'fechahora': ctrl = `<input type="datetime-local" ${attrs} value="${esc(v.slice(0, 16))}">`; break;
+    case 'fecha': ctrl = `<input type="date" ${attrs} value="${esc(v.slice(0, 10))}">` + (v ? `<span class="ayuda">${esc(fechaLarga(v))}</span>` : ''); break;
+    case 'fechahora': ctrl = `<input type="datetime-local" ${attrs} value="${esc(v.slice(0, 16))}">` + (v ? `<span class="ayuda">${esc(fechaLarga(v))}</span>` : ''); break;
     case 'lista': {
       const ops = opcionesLista(f, d); if (v && !ops.includes(v)) ops.unshift(v);
+      if (!ops.length) {
+        const motivo = !(CAT.listas[f.lista] || []).length ? `La lista "${f.lista}" no tiene valores cargados en TablaListas.` : `No hay valores de la lista "${f.lista}" para el sector ${d.Sector || 'elegido'}.`;
+        return `<div class="campo${ancho}"><label>${esc(f.etiqueta)}${reqTxt}</label><div class="valor nada">${esc(motivo)} Pedile al administrador que los cargue.</div></div>`;
+      }
       ctrl = `<select ${attrs}><option value="">Elegir…</option>${ops.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`; break;
     }
     case 'sugerencia': case 'usuario': {
@@ -1095,9 +1206,12 @@ async function accionGuardar() {
   if (errs.length) return mostrarErrores(errs);
   F.errores = [];
   if (F.nuevo) {
+    const ini = estadoInicial();
+    const txt = cfg('ConfirmacionCrear') || `Se va a crear el caso y va a quedar en "${ini.estado}"${ini.aCargo ? `, a cargo de: ${ini.aCargo}` : ''}. ¿Confirmás?`;
+    if (!await confirmar('Crear caso', txt, 'Crear caso')) return;
     const c = await ocupado('Creando el caso…', () => crearCaso(d));
     if (!c) return;
-    toast(`Se creó el caso ${c.Numero}.`);
+    toast(`Se creó el caso ${c.Numero}. Quedó en "${c.Estado}"${ini.aCargo ? `, a cargo de: ${ini.aCargo}` : ''}.`);
     APP.form = { caso: c, nuevo: false, datos: { ...c.datos }, errores: [], historial: null };
   } else {
     const ok = await ocupado('Guardando…', () => guardarCaso(F.caso, d, null, 'editar'));
@@ -1112,10 +1226,12 @@ async function accionTransicion(accion) {
   const errs = validar(accion, d);
   if (errs.length) return mostrarErrores(errs);
   F.errores = [];
-  if (t.confirmacion && !confirm(t.confirmacion)) { pintarDrawer(); return; }
+  const destino = estadoDe(t.hacia) || {};
+  const txt = (t.confirmacion || `¿Pasás el caso ${F.caso.Numero} de "${t.desde}" a "${t.hacia}"?`) + (destino.aCargo && !destino.final ? `\n\nQueda a cargo de: ${destino.aCargo}.` : '');
+  if (!await confirmar(t.etiqueta, txt, t.etiqueta)) { pintarDrawer(); return; }
   const ok = await ocupado('Guardando…', () => guardarCaso(F.caso, d, t.hacia, accion));
   if (!ok) { pintarDrawer(); return; }
-  toast(`${F.caso.Numero}: ${t.hacia}.`); F.datos = { ...F.caso.datos }; F.historial = null;
+  toast(`${F.caso.Numero} pasó a "${t.hacia}"${destino.aCargo && !destino.final ? `, a cargo de: ${destino.aCargo}` : ''}.`); F.datos = { ...F.caso.datos }; F.historial = null;
   repintarMain(); pintarDrawer();
 }
 
@@ -1178,7 +1294,9 @@ async function arrancar() {
   } catch (e) {
     console.error(e);
     const diag = DEMO ? '' : await diagnosticarLibro();
-    pantalla('No se pudieron cargar los datos', esc(e.message) + (diag ? '<br><br><b>Diagnóstico:</b> ' + esc(diag) : ''), '<button class="btn prim" data-act="reintentar">Reintentar</button>');
+    const quien = cuenta ? `<br><br><b>Cuenta:</b> ${esc(cuenta.username)}` : '';
+    pantalla('No se pudieron cargar los datos', esc(e.message) + (diag ? '<br><br><b>Diagnóstico:</b> ' + esc(diag) : '') + quien,
+      '<button class="btn prim" data-act="reintentar">Reintentar</button> <button class="btn" data-act="salir">Salir y entrar con otra cuenta</button>');
   }
 }
 /* Si esta página se abrió dentro de la ventana emergente del login, no se arranca la app:
@@ -1221,7 +1339,7 @@ document.addEventListener('click', async ev => {
       if (APP.form && !APP.form.nuevo) { const c = APP.casos.find(x => x.ID === APP.form.caso.ID); APP.form = c ? { caso: c, nuevo: false, datos: { ...c.datos }, errores: [], historial: null } : null; }
       render(); break;
     case 'vista':
-      if (APP.vista === 'admin' && APP.admin.sucio.size && !confirm('Hay cambios sin guardar en Administración. ¿Salir igual?')) return;
+      if (APP.vista === 'admin' && APP.admin.sucio.size && !await confirmar('Cambios sin guardar', 'Hay cambios sin guardar en Administración. ¿Salir igual?', 'Salir sin guardar')) return;
       APP.vista = el.dataset.v; if (APP.vista === 'admin') APP.admin.filas = null; render(); break;
     case 'nuevo': nuevoCaso(); break;
     case 'abrir': abrirCaso(el.dataset.id); break;
@@ -1254,12 +1372,13 @@ document.addEventListener('click', async ev => {
       break;
     }
     case 'admin-guardar': guardarAdmin(); break;
+    case 'actualizar-libro': actualizarLibro(); break;
     case 'admin-descartar': APP.admin.filas = null; APP.admin.errores = []; repintarMain(); break;
     case 'admin-borrar': {
       const a = APP.admin, f = a.filas[+el.dataset.r];
       if (a.sucio.size) { toast('Guardá o descartá los cambios antes de eliminar filas.', 'error'); return; }
       const desc = a.headers.slice(0, 3).map(h => f[h]).filter(Boolean).join(', ');
-      if (!confirm(`¿Eliminar la fila "${desc}" de ${a.tabla}? No se puede deshacer.` + (a.headers.includes('Activo') ? ' Para dar de baja sin borrar, usá Activo = No.' : ''))) return;
+      if (!await confirmar('Eliminar fila', `¿Eliminar la fila "${desc}" de ${a.tabla}? No se puede deshacer.` + (a.headers.includes('Activo') ? '\n\nPara dar de baja sin borrar, usá Activo = No.' : ''), 'Eliminar')) return;
       const ok = await ocupado('Eliminando…', async () => {
         await DB.eliminar(a.tabla, f._i);
         await registrarLog({ ID: '', Numero: a.tabla }, 'administración: eliminar fila', { fila: desc });
@@ -1276,6 +1395,7 @@ document.addEventListener('keydown', ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target;
+  if (el.id === 'glosarioBuscar') { APP.glosarioQ = el.value; $('#glosarioLista').innerHTML = glosarioListaHTML(); }
   if (el.dataset.filtro === 'q') { APP.filtros.q = el.value; $('#tablaCasos').innerHTML = tablaCasosHTML(); }
   if (el.id === 'adminBuscar') {
     APP.admin.buscar = el.value; const pos = el.selectionStart; repintarMain();
@@ -1287,7 +1407,7 @@ document.addEventListener('input', ev => {
     else { $('[data-act="admin-guardar"]').textContent = `Guardar cambios (${a.sucio.size})`; }
   }
 });
-document.addEventListener('change', ev => {
+document.addEventListener('change', async ev => {
   const el = ev.target;
   if (el.id === 'demoUser') {
     if (APP.form) cerrarPanel();
@@ -1301,7 +1421,7 @@ document.addEventListener('change', ev => {
   }
   if (el.dataset.ind) { APP.ind[el.dataset.ind] = el.value; if (APP.ind.desde && APP.ind.hasta) repintarMain(); return; }
   if (el.id === 'adminTabla') {
-    if (APP.admin.sucio.size && !confirm('Hay cambios sin guardar. ¿Cambiar de tabla igual?')) { el.value = APP.admin.tabla; return; }
+    if (APP.admin.sucio.size && !await confirmar('Cambios sin guardar', 'Hay cambios sin guardar. ¿Cambiar de tabla igual?', 'Cambiar de tabla')) { el.value = APP.admin.tabla; return; }
     APP.admin = { tabla: el.value, filas: null, headers: [], sucio: new Set(), buscar: '', errores: [] }; repintarMain(); return;
   }
   if (el.dataset.campo) {
